@@ -49,7 +49,7 @@ main()
 	while(TRUE)
 	{
         crlf(1);
-        sprintf(tmpstr,"RBBS 4.1 - SYSOP                            Forum: %s",cmsgfile);
+        sprintf(tmpstr,"RBBS 4.2.0 - SYSOP                            Forum: %s",cmsgfile);
         outstr(tmpstr,1);
 outstr("---------------------------------------------------------",1);
 outstr("",1);

@@ -54,7 +54,7 @@ to this program.)
 #include	"rbbs4.h"
 
 	int	privct;
-	int	fflags[15];
+	int fflags[TOTAL_AREAS+1];
 
 main()
 {
@@ -63,7 +63,7 @@ main()
 	struct	_sum	s;
 	struct	_user	u;
 
-	setmem(fflags,15,FALSE);
+	setmem(fflags,sizeof(fflags),FALSE);
 	outstr(VERSION,1);
 	belflg = FALSE;
 	expert = FALSE;
@@ -139,6 +139,7 @@ struct	_sum	*s;
 
 				case 'R':
 					readmsgs(fd,u,s);
+                    updtuser(u,ufd);
 					break;
 
 				case 'S':
@@ -165,6 +166,7 @@ struct	_sum	*s;
 
 #if	!PERSONLY
 				case 'F':
+                    updtuser(u,ufd);
 					if (close(fd) == ERROR)
 						ioerr("Closing MSG");
 					fileflag = TRUE;
@@ -211,6 +213,7 @@ struct	_sum	*s;
 				case 'N':
 					strcpy(sav,"#+");
 					readmsgs(fd,u,s);
+                    updtuser(u,ufd);
 					break;
 
 				case '?':
@@ -229,7 +232,7 @@ struct	_sum	*s;
 		}
         if (!expert) {
             crlf(1);
-            sprintf(tmpstr,"RBBS 4.1                                    Forum: %s",cmsgfile);
+            sprintf(tmpstr,"RBBS 4.2.0                                    Forum: %s",cmsgfile);
             outstr(tmpstr,1);
 outstr("---------------------------------------------------------",1);
 outstr("",1);
@@ -259,32 +262,15 @@ struct	_user	*u;
 struct	_sum	*s;
 {
 	int	fd,n;
-	char	input[3];
-	char	rec[SECSIZ];
+	char rec[AREA_BYTES];
 	int	pflag;
 
 #if	!PERSONLY
 	fd = openfile(DSK(SUBJECTS.CCC));
-	if (readrec(fd,0,rec,1) == ERROR)
-		ioerr("reading subject");
-	sscanf(rec,"%d",&n);
-	while ( (choice < 1) || (choice > n) || (choice > 8) )
-	{
-		if (!*sav)
-		{
-			
-			displ_subj(fd,n,rec);
-		}
-		outstr("Forum number: ",4);
-		menuin(input,"123456789");
-		crlf(1);
-		choice = atoi(input);
-	}
-	close(fd);	
-	if ( choice > 8)
-		cchoice = 0;
-	else
-		cchoice = choice - 1;
+    n=rdareas(fd,rec);
+    if (choice<1 || choice>n) choice=pickarea(fd,n,rec);
+    close(fd);
+    cchoice=choice-1;
 	setmem(cmsgfile,9,0);
 	movmem(rec+8*choice,cmsgfile,8);
 #else

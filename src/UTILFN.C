@@ -208,6 +208,7 @@ nu_user()
 
 	outstr("Creating new USERS.CCC...",2);
 	unlink(DSK(USERS.CCC));
+    unlink(DSK(READPOS.CCC));
 	if ( (fd = creat(DSK(USERS.CCC))) == ERROR)
 		ioerr("Creating USERS.CCC");
 	formrec(tmpstr,SECSIZ);
@@ -301,104 +302,85 @@ struct	_user	*u;
 #if	!PERSONLY
 subject()
 {
-	int	i,fd,n;
+	int i,fd,n;
+    char rec[AREA_BYTES];
 
 	crlf(1);
 	if ( (fd = open(DSK(SUBJECTS.CCC),2)) == ERROR)
 		fd = creat_subj(fd);
-	if ( readrec(fd,0,tmpstr,1) == ERROR)
-		ioerr("reading the subject record");
-	sscanf(tmpstr,"%d",&n);
-	displ_subj(fd,n,tmpstr);
+    n=rdareas(fd,rec);
+    displ_subj(fd,n,rec);
 	close(fd);	
 }
 /****************************************************************/
 creat_subj(fd)
-int	fd;
+int fd;
 {
-	int	i;
-
-	outstr("Creating new SUBJECTS.CCC...",1);
-	if ( (fd = creat(DSK(SUBJECTS.CCC))) == ERROR)
-		ioerr("creating SUBJECTS.CCC");
-	for ( i = 0; i < SECSIZ; i++)
-		*(tmpstr+i) = ' ';
-	sprintf(tmpstr,"%02d",2);
-	sprintf(tmpstr+8,"PERSONAL");
-	sprintf(tmpstr+16,"GENERAL ");
-	Rriterec(fd,0,1,tmpstr);
-	return fd;
+    char rec[AREA_BYTES];
+    outstr("Creating new SUBJECTS.CCC...",1);
+    if ((fd=creat(DSK(SUBJECTS.CCC)))==ERROR)
+        ioerr("creating SUBJECTS.CCC");
+    setmem(rec,AREA_BYTES,' ');
+    movmem("PERSONALGENERAL ",rec+8,16);
+    wrareas(fd,2,rec);
+    return fd;
 }
+
 /****************************************************************/
 add_subj()
 {
-	int	i,fd,n;
-	char	input[17];
-	char	rec[SECSIZ];
-
-	if ( (fd = open(DSK(SUBJECTS.CCC),2)) == ERROR)
-		ioerr("opening subject");
-#if	LOCKEM
-	if (lokrec(fd,-1))
-		ioerr("locking SUBJECTS.CCC");
-#endif
-	if ( readrec(fd,0,rec,1) == ERROR)
-		ioerr("reading the subject record");
-	sscanf(rec,"%d",&n);
-	if (n >= 8) { close(fd); outstr("Eight areas maximum.",2); return; }
-	displ_subj(fd,n,rec);
-        do
-        {
-		outstr("New forum name (up to 8 characters): ",4);
-		instr("",input,8);
-		capstr(input);
-        } while (!strlen(input));
-	strcat(input,"        ");
-	sprintf(rec+8*(++n),"%8.8s",input);
-	sprintf(rec,"%02d",n);
-	Rriterec(fd,0,1,rec);
-#if	LOCKEM
-	frerec(fd,-1);
-#endif
-	close(fd);	
+    int fd,n,i;
+    char input[9],area[9],rec[AREA_BYTES];
+    fd=openfile(DSK(SUBJECTS.CCC));
+    n=rdareas(fd,rec);
+    if (n>=TOTAL_AREAS) {
+        close(fd); outstr("Maximum: 16 public forums plus PERSONAL.",2); return;
+    }
+    displ_subj(fd,n,rec);
+    while (TRUE) {
+        outstr("New forum name (up to 8 characters): ",4);
+        instr("",input,8); capstr(input);
+        if (!areaname(input)) {
+            outstr("Use letters, digits, - or _ only.",2); continue;
+        }
+        for (i=1; i<=n; ++i) {
+            movmem(rec+8*i,area,8); area[8]=0; capstr(area);
+            if (!strcmp(input,area)) break;
+        }
+        if (i>n) break;
+        outstr("That forum already exists.",2);
+    }
+    ++n;
+    setmem(rec+8*n,8,' ');
+    movmem(input,rec+8*n,strlen(input));
+    wrareas(fd,n,rec);
+    close(fd);
 }
+
 /****************************************************************/
 select_subj(choice,s)
-int	choice;
-struct	_sum	*s;
+int choice;
+struct _sum *s;
 {
-	int	fd,n;
-	char	input[3];
-	char	rec[SECSIZ];
-
-	if ( (fd = open(DSK(SUBJECTS.CCC),2)) == ERROR)
-		ioerr("opening SUBJECTS.CCC");
-	if (readrec(fd,0,rec,1) == ERROR)
-		ioerr("reading SUBJECTS.CCC");
-	sscanf(rec,"%d",&n);
-	if (!choice)
-	{
-		
-		displ_subj(fd,n,rec);
-		outstr("Forum number: ",4);
-		menuin(input,"123456789");
-		crlf(1);
-		choice = atoi(input);
-	}
-	setmem(cmsgfile,9,0);
-	movmem(rec+8*choice,cmsgfile,8);
-	sprintf(msgfile,"%s%s%s",DRIVE,capstr(cmsgfile),".MSG");
-	sprintf(tmpstr,"Forum: %s",msgfile);
-	outstr(tmpstr,2);
-	crlf(1);
-	close(fd);	
+    int fd,n;
+    char rec[AREA_BYTES];
+    fd=openfile(DSK(SUBJECTS.CCC));
+    n=rdareas(fd,rec);
+    if (choice<1 || choice>n) choice=pickarea(fd,n,rec);
+    setmem(cmsgfile,9,0);
+    movmem(rec+8*choice,cmsgfile,8);
+    capstr(cmsgfile);
+    sprintf(msgfile,"%s%s.MSG",DRIVE,cmsgfile);
+    sprintf(tmpstr,"Forum: %s",msgfile); outstr(tmpstr,2);
+    close(fd);
 }
+
 #endif
 /****************************************************************/
 superuser()
 {
 	char	name[NAMELGTH+1];
-	char	input[5];
+	char input[7];
 	struct	_user	u2;
 	int	ufd;
 	int	i;
@@ -430,14 +412,14 @@ superuser()
 	else
 	{
 		printuser(u2);
-		for ( i = 2; i <= 8; ++i)
+		for ( i = 2; i <= TOTAL_AREAS; ++i)
 		{
 	sprintf(tmpstr,"Last msg (File #%d): %d, change it",i,u2.lstmsg[i-2]);
 			while(getyn(tmpstr))
 			{
 				outstr("Enter new value: ",5);
-				instr("",input,4);
-				u2.lstmsg[i-2] = atoi(input);
+				instr("",input,5);
+                if (posvalue(input)>=0) u2.lstmsg[i-2]=posvalue(input);
 	sprintf(tmpstr,"Last msg (File #%d): %d, change it",i,u2.lstmsg[i-2]);
 				crlf(1);
 			}
@@ -501,7 +483,7 @@ int	fd;			/*CLOSE USER FILE		*/
 	{
 		sprintf(tmpstr,"Enter user's %s: ",SITEPROMPT);
 		outstr(tmpstr,4);
-		instr("",place,30);
+		instr("",place,SITELGTH);
 		capstr(place);
 		crlf(1);
 		sprintf(tmpstr,"Is the name, %s, correct",place);
@@ -532,6 +514,9 @@ int	fd;			/*CLOSE USER FILE		*/
 	sscanf(temp,"MAX REC: %d",&u->maxno);
 #endif
 	Rriterec(fd,++u->maxno,1,tmpstr);
+    strcpy(u->nm,name);
+    setmem(u->lstmsg,PUBLIC_AREAS*2,0);
+    readpos(u,TRUE);
 
 	formrec(tmpstr,SECSIZ);
 	sprintf(tmpstr,"MAX REC: %3d",u->maxno);

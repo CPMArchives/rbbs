@@ -662,12 +662,7 @@ char	*s;	/* & raises string to CAPS			*/
 		for ( i = 0; *(p+i); i++)
 			*(p+i) = *(p+i+1);
 	while (*p = toupper(*p)) p++;
-	--p;
-	while (*p == ' ')
-	{
-		*p = 0;
-		p--;
-	}
+	while (p>s && p[-1]==' ') *--p=0;
 	return s;
 }
 /****************************************************************/

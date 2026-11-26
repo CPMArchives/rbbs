@@ -102,11 +102,11 @@ char	*rec;
 	char area[9];
 
     crlf(1);
-    outstr("FORUMS",1);
+    outstr("FORUMS - press 1-9 or A-H (10-17)",1);
     outstr("--------------------------",1);
     for (i=1; i<=n; i++) {
         movmem(rec+8*i,area,8); area[8]=0;
-        sprintf(tmpstr,"  %d %-8.8s",i,area);
+        sprintf(tmpstr,"  %c  %-8.8s (area %d)",AREA_KEYS[i-1],area,i);
         if (!strcmp(area,"PERSONAL")) strcat(tmpstr," (private mail)");
         outstr(tmpstr,1);
     }

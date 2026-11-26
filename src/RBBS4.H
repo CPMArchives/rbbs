@@ -12,7 +12,11 @@ Release 1: RBBS 4.0 Edit 18  29 Jan 84
 
 */
 
-#define	VERSION	"RBBS 4.1 Edit 02 (JCG/FJW - 27 May 84)"
+#define VERSION "RBBS 4.2.0 (CPMArchives)"
+#define PUBLIC_AREAS 16
+#define TOTAL_AREAS (PUBLIC_AREAS+1)
+#define AREA_BYTES 256
+#define AREA_KEYS "123456789ABCDEFGH"
 
 /************************************************************************
 * Set PERSONLY to TRUE if generating a system to use PERSONAL only
@@ -247,7 +251,7 @@ struct	_user
 	{
 	int	recno;			/* Record Number of Current User*/
 	int	maxno;			/* Record Number of Max User	*/
-	int	lstmsg[7];		/* Last message seen		*/
+	int	lstmsg[PUBLIC_AREAS];		/* Last message seen		*/
 	int	bellflag;		/* BELL Flag			*/
 	int	xpert;			/* EXPERT Flag			*/
 	char	ustat[2];		/* MF Status			*/

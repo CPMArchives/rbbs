@@ -125,7 +125,7 @@ int	fd,n;			/* TRUE if a valid user after	*/
 char	*name;			/* loading a user structure	*/
 struct	_user	*u;
 {
-	int	ndx,m;
+	int ndx,m;
 
 	formrec(tmpstr,SECSIZ);
 	readrec(fd,0,tmpstr,1);
@@ -141,6 +141,7 @@ struct	_user	*u;
 		if( n || !strcmp(name,u->nm) )
 		{
 			u->recno = ndx;
+            setmem(u->lstmsg,PUBLIC_AREAS*2,0);
 			sscanf(tmpstr+PRV,"%s",u->ustat);	/* PRV:	*/
 			sscanf(tmpstr+UBL,"%d",&u->bellflag);	/* UBL:	*/
 			sscanf(tmpstr+UXP,"%d",&u->xpert);	/* UXP:	*/
@@ -154,6 +155,7 @@ struct	_user	*u;
 			sscanf(tmpstr+LMG4,"%d",&u->lstmsg[4]);	/* LMG4:*/
 			sscanf(tmpstr+LMG5,"%d",&u->lstmsg[5]);	/* LMG5:*/
 			sscanf(tmpstr+LMG6,"%d",&u->lstmsg[6]);	/* LMG6:*/
+            readpos(u,FALSE);
 			return TRUE;
 		}
 	}
@@ -293,6 +295,9 @@ int	fd;			/*CLOSE USER FILE		*/
 	sscanf(temp,"MAX REC: %d",&u->maxno);
 #endif
 	Rriterec(fd,++u->maxno,1,tmpstr);
+    strcpy(u->nm,name);
+    setmem(u->lstmsg,PUBLIC_AREAS*2,0);
+    readpos(u,TRUE);
 
 	formrec(tmpstr,SECSIZ);
 	sprintf(tmpstr,"MAX REC: %d",u->maxno);
@@ -310,8 +315,9 @@ int	fd;			/*CLOSE USER FILE		*/
 /****************************************************************/
 updtuser(u,fd)
 struct	_user	*u;
-int	fd;
+int fd;
 {
+    readpos(u,TRUE);
 	formrec(tmpstr,SECSIZ);
 	sprintf(tmpstr+NM,"%s",u->nm);			/* NM:	*/
 	sprintf(tmpstr+PRV,"%s",u->ustat);		/* PRV:	*/
@@ -320,13 +326,13 @@ int	fd;
 	sprintf(tmpstr+PWD,"%s",u->pwd);		/* PWD:	*/
 	sprintf(tmpstr+LLG,"%s",u->lastlog);		/* LLG:	*/
 	sprintf(tmpstr+FRM,"%s",u->from);		/* FRM:	*/
-	sprintf(tmpstr+LMG0,"%03d",u->lstmsg[0]);	/* LMG0:*/
-	sprintf(tmpstr+LMG1,"%03d",u->lstmsg[1]);	/* LMG1:*/
-	sprintf(tmpstr+LMG2,"%03d",u->lstmsg[2]);	/* LMG2:*/
-	sprintf(tmpstr+LMG3,"%03d",u->lstmsg[3]);	/* LMG3:*/
-	sprintf(tmpstr+LMG4,"%03d",u->lstmsg[4]);	/* LMG4:*/
-	sprintf(tmpstr+LMG5,"%03d",u->lstmsg[5]);	/* LMG5:*/
-	sprintf(tmpstr+LMG6,"%03d",u->lstmsg[6]);	/* LMG6:*/
+	sprintf(tmpstr+LMG0,"%03d",u->lstmsg[0]>999 ? 999 : u->lstmsg[0]);	/* LMG0:*/
+	sprintf(tmpstr+LMG1,"%03d",u->lstmsg[1]>999 ? 999 : u->lstmsg[1]);	/* LMG1:*/
+	sprintf(tmpstr+LMG2,"%03d",u->lstmsg[2]>999 ? 999 : u->lstmsg[2]);	/* LMG2:*/
+	sprintf(tmpstr+LMG3,"%03d",u->lstmsg[3]>999 ? 999 : u->lstmsg[3]);	/* LMG3:*/
+	sprintf(tmpstr+LMG4,"%03d",u->lstmsg[4]>999 ? 999 : u->lstmsg[4]);	/* LMG4:*/
+	sprintf(tmpstr+LMG5,"%03d",u->lstmsg[5]>999 ? 999 : u->lstmsg[5]);	/* LMG5:*/
+	sprintf(tmpstr+LMG6,"%03d",u->lstmsg[6]>999 ? 999 : u->lstmsg[6]);	/* LMG6:*/
 	Rriterec(fd,u->recno,1,tmpstr);
 }
 /****************************************************************/

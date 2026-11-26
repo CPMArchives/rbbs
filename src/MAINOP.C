@@ -279,7 +279,7 @@ tstnum(msg,u)
 char	*msg;
 struct	_user	*u;
 {
-	char		input[6];
+	char		input[7];
 	int		i,n;
 	unsigned	*addr;
 
@@ -298,8 +298,13 @@ struct	_user	*u;
 	}
 	if (!strcmp("summarize",msg))
 		plus = TRUE;
-	if ( cchoice && (*input == '#') )
-		n = u->lstmsg[cchoice-1] + 1;
+	if ( cchoice && (*input == '#') ) {
+        if (u->lstmsg[cchoice-1]>=lastmsg) {
+            outstr("No unread messages in this forum.",1);
+            return FALSE;
+        }
+        n = u->lstmsg[cchoice-1] + 1;
+    }
 	else
 		n = atoi(input);
 	if (n > lastmsg)
