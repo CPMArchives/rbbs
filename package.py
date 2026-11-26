@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package a data-free RBBS candidate; refuse stale source/binary combinations."""
+"""Package a data-free RBBS release; refuse stale source/binary combinations."""
 import argparse,hashlib,json,zipfile
 from pathlib import Path
 
@@ -15,7 +15,7 @@ def package(board,output):
     if output.exists():raise ValueError('Output already exists')
     output.parent.mkdir(parents=True,exist_ok=True)
     with zipfile.ZipFile(output,'w',zipfile.ZIP_DEFLATED) as z:
-        for pattern in ('*.md','*.py','src/*','historical/*','tests/*.py'):
+        for pattern in ('*.md','*.py','src/*','historical/*','tests/*.py','tests/evidence/*.json'):
             for f in sorted(root.glob(pattern)):
                 if f.is_file():z.write(f,f.relative_to(root))
         for source,name in ((root/'build/qualify-final/result.json','qualification/local.json'),(root/'build/upgrade-check-02/result.json','qualification/upgrade.json'),(board/'compile.log','qualification/compile.log')):

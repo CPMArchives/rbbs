@@ -1,7 +1,7 @@
 # RBBS for CP/M
 
 Maintained continuation of **RBBS 4.1 Edit 02**, by John C. Gilbert and
-Frank J. Wancho. The upcoming **4.2.0** supports **16 public forums plus
+Frank J. Wancho. **4.2.0** supports **16 public forums plus
 PERSONAL private mail**. See [PROVENANCE.md](PROVENANCE.md) for the original
 public-domain dedication and source history.
 
@@ -74,5 +74,5 @@ python3 tests/qualify_remote.py --instance /path/to/RBBS41-Test \
   --board build/candidate --tools /path/to/cpmtools --output build/remote-check
 ```
 
-See [QUALIFICATION.md](QUALIFICATION.md) for actual evidence and open checks.
+See [QUALIFICATION.md](QUALIFICATION.md) for evidence and tested scope.
 Configurable menu displays are tracked in [ROADMAP.md](ROADMAP.md).

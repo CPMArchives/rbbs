@@ -1,7 +1,7 @@
 # Upgrading an existing HUMONGOUS RCP/M board
 
-4.2.0 is a release candidate until the outstanding remote qualification passes.
-Do development and acceptance work on disposable installations.
+4.2.0 passed local, upgrade, and direct TCP BYE/AUTH qualification.
+Qualify an upgrade on a disposable copy of your installation before applying it.
 
 1. Stop RCP/M and make a complete backup, including disk images, SYSOP.DOC and
    state/. Keep the existing RBBS executables with the backup.
