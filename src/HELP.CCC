@@ -1,30 +1,18 @@
-Major Functions supported (Capital letters on command line):
+HELP
+---------------------------------------------------------
+  Menus: press a key. Text and message numbers: press Return.
+  X toggles expert mode (Return-based commands and shortcuts).
 
-	C = Exit to CP/M	E = Enter message
-	F = List subject files	G = Goodbye (disconnect)
-	K = Kill message	R = Read message
-	S = Quick summary	N = Read New messages
+  R;123     Read message 123
+  R;1+      Read from 1, pausing between messages
+  R;1*      Read from 1 without pauses
+  N         Read new messages (R;#+)
 
-Minor Functions supported (Small letters on command line):
+  + and * also work with S and K.
+  # selects the next unread message.
 
-	b = Retype bulletins	m = Show status of messages
-	p = Change password	t = Toggle bell prompt
-	u = List user file	w = Retype welcome
-	x = eXpert user mode
+  Ctrl-S    Pause output; any key resumes
+  Ctrl-K    Stop output
 
-Two subcommands are supported in support of major commands K,R & S:
-
-	+ = Lists following a message number operates on all messages
-	    the user is authorized pausing appropriately between them
-
-	* = Performs the same operation without pausing (for use with
-	    hardcopy devices
-
-Commands may be strung together, separated by semicolons. For
-example 'R;123' retrieves message number 123.  For forward
-sequential retrieval, use '+' or '*' after message number.  N is
-equivalent to R;#+.
-
-Software exchange is done under CP/M using the XMODEM program
-(for intelligent transfer) or the TYPE fn.ft command (simple
-ASCII listing).
+  C         Return to CP/M
+            YSEND downloads; UPLOAD receives files

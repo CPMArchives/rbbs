@@ -682,7 +682,7 @@ char	*prom;
 	outstr(prompt,5);
 	do
 	{
-		instr("",ans2,1);
+		menuin(ans2,"YN");
 		ans = toupper(*ans2);
 		if (!*ans2)
 		{
@@ -698,3 +698,34 @@ char	*prom;
 	return (ans == 'Y' ? YES : NO);
 }
 /***************************************************************/
+
+/****************************************************************/
+/* Only explicit menu sites use this helper. Text stays line-edited. */
+menuin(input,keys)
+char *input,*keys;
+{
+    int i;
+    char key;
+    if (expert && !keymenus) {
+        instr("",input,1);
+        return;
+    }
+    while (TRUE) {
+        if (*sav) {
+            instr("",input,1);
+            key=toupper(*input);
+        } else {
+            key=toupper(bios(3));
+            if (key=='\r' || key=='\n') continue;
+            for (i=0; keys[i] && keys[i]!=key; ++i);
+            if (!keys[i]) { bios(4,7); continue; }
+            bios(4,key);
+            ++icnt;
+        }
+        for (i=0; keys[i] && keys[i]!=key; ++i);
+        if (!keys[i]) continue;
+        input[0]=key; input[1]=0;
+        cflg=0;
+        return;
+    }
+}

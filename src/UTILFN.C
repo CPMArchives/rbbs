@@ -159,7 +159,7 @@ struct	_sum	*s;
 		{
 			sprintf(tmpstr,"Msg # (1:%d, or 0 to quit): ",msgct);
 			outstr(tmpstr,4);
-			instr("",input,3);
+			menuin(input,"123456789");
 			k = atoi(input);
 	 	}
 		if (!k)
@@ -345,10 +345,11 @@ add_subj()
 	if ( readrec(fd,0,rec,1) == ERROR)
 		ioerr("reading the subject record");
 	sscanf(rec,"%d",&n);
+	if (n >= 8) { close(fd); outstr("Eight areas maximum.",2); return; }
 	displ_subj(fd,n,rec);
         do
         {
-		outstr("Enter new subject <Max 8 chars>: ",4);
+		outstr("New forum name (up to 8 characters): ",4);
 		instr("",input,8);
 		capstr(input);
         } while (!strlen(input));
@@ -377,17 +378,17 @@ struct	_sum	*s;
 	sscanf(rec,"%d",&n);
 	if (!choice)
 	{
-		outstr("Subjects are:",2);
+		
 		displ_subj(fd,n,rec);
-		outstr("File number: ",4);
-		instr("",input,3);
+		outstr("Forum number: ",4);
+		menuin(input,"123456789");
 		crlf(1);
 		choice = atoi(input);
 	}
 	setmem(cmsgfile,9,0);
 	movmem(rec+8*choice,cmsgfile,8);
 	sprintf(msgfile,"%s%s%s",DRIVE,capstr(cmsgfile),".MSG");
-	sprintf(tmpstr,"Current SUBJECT File: %s",msgfile);
+	sprintf(tmpstr,"Forum: %s",msgfile);
 	outstr(tmpstr,2);
 	crlf(1);
 	close(fd);	

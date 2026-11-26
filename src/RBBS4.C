@@ -69,7 +69,7 @@ main()
 	expert = FALSE;
 	rtnok = FALSE;
 	poke(0,0xcd);		/* Change JMP at 0 to CALL		*/
-	rflg = peek(0x5d);	/* Get first char of command line	*/
+	rflg = ' ';	/* Get first char of command line	*/
 	poke(0x5d,0x20);	/* Clear that first char		*/
 	if ( (rflg == 'P') && (peek(0x5b) == 'x') )
 		rtnok = TRUE;	/* Set flag if a rerun			*/
@@ -227,22 +227,27 @@ struct	_sum	*s;
 			}
 			cmd = FALSE;
 		}
-		strcpy(tmpstr,"COMMAND: ");
-		if (!expert)
-		{
-			strcat(tmpstr,"C,E,");
-#if	!PERSONLY
-			strcat(tmpstr,"F,");
-#endif
-			strcat(tmpstr,"G,K,R,S,N,b,m,p,t,");
-#if	NOUCMD
-			strcat(tmpstr,"w,x (or ? for help): ");
-#else
-			strcat(tmpstr,"u,w,x (or ? for help): ");
-#endif
-		}
+        if (!expert) {
+            crlf(1);
+            sprintf(tmpstr,"RBBS 4.1                                    Forum: %s",cmsgfile);
+            outstr(tmpstr,1);
+outstr("---------------------------------------------------------",1);
+outstr("",1);
+outstr("MESSAGES",1);
+outstr("  E Enter       R Read        N New         S Summary",1);
+outstr("  K Delete      F Forums      M Status",1);
+outstr("",1);
+outstr("INFORMATION",1);
+outstr("  B Bulletins   U Users       W Welcome",1);
+outstr("",1);
+outstr("SESSION",1);
+outstr("  P Password    T Bell        X Expert      ? Help",1);
+outstr("  C CP/M        G Disconnect",1);
+outstr("",1);
+            strcpy(tmpstr,"Command: ");
+        } else sprintf(tmpstr,"%s Command: ",cmsgfile);
 		outstr(tmpstr,4);
-		instr("",cmd2,1);
+		menuin(cmd2,"CEFGKRSNBMPTUWX?");
 		cmd = toupper(*cmd2);
 		crlf(1);
 	}
@@ -263,15 +268,15 @@ struct	_sum	*s;
 	if (readrec(fd,0,rec,1) == ERROR)
 		ioerr("reading subject");
 	sscanf(rec,"%d",&n);
-	while ( (!choice) || (choice > n) )
+	while ( (choice < 1) || (choice > n) || (choice > 8) )
 	{
 		if (!*sav)
 		{
-			outstr("Subjects are:",2);
+			
 			displ_subj(fd,n,rec);
 		}
-		outstr("File number: ",4);
-		instr("",input,3);
+		outstr("Forum number: ",4);
+		menuin(input,"123456789");
 		crlf(1);
 		choice = atoi(input);
 	}
@@ -296,7 +301,7 @@ struct	_sum	*s;
 	personal = !strcmp(cmsgfile,"PERSONAL");
 	if ( actmsg && !fflags[choice])
 	{
-		sprintf(tmpstr,"Checking the %s Messages File...",cmsgfile);
+		sprintf(tmpstr,"Mail for you in %s: ",cmsgfile);
 		outstr(tmpstr,3);
 		checkmsgs(msgfd,u,s);
 	}
@@ -313,8 +318,8 @@ struct	_user	*u;
 {
 	if (cchoice)
 	{
-sprintf(tmpstr,"Highest message number seen in this file is %d.",u->lstmsg[cchoice-1]);
-		outstr(tmpstr,2);
+sprintf(tmpstr,"  Last read:        %d",u->lstmsg[cchoice-1]);
+		outstr(tmpstr,1);
 	}
 }
 #endif
@@ -342,6 +347,6 @@ struct 	_sum	*s;
 		outstr(tmpstr,1);
 	}
 	else
-		outstr("No new mail for you.",1);
+		outstr("None addressed to you.",1);
 }
 /***************************************************************/

@@ -33,6 +33,7 @@ main()
 	get_date();
 	strcpy(logdate,sysdate);
 #endif
+	keymenus=TRUE;
 	upstr("dummy");
 	setptr(m,lp);
 	chk_user();
@@ -47,23 +48,25 @@ main()
 	msg_info(msgct,TRUE);
 	while(TRUE)
 	{
-outstr("**************************************************************",2);
-#if	!PERSONLY
-outstr("<1> Write active messages          <5> Add a new subject",2);
-#else
-outstr("<1> Write active messages",2);
-#endif
-outstr("<2> Read msgs <Random selection>   <6> Manipulate User Entries",1);
-outstr("<3> Setup a new USERS.CCC file     <7> Cleanup USERS.CCC file",1);
-#if	!PERSONLY
-outstr("<4> Select a Subject file          <8> Enter a long message",1);
-#else
-outstr("                                   <8> Enter a long message",1);
-#endif
-		outstr("<9> Quit",2);
-		crlf(1);
-		outstr("Enter choice: ",4);
-		instr("",c,1);
+        crlf(1);
+        sprintf(tmpstr,"RBBS 4.1 - SYSOP                            Forum: %s",cmsgfile);
+        outstr(tmpstr,1);
+outstr("---------------------------------------------------------",1);
+outstr("",1);
+outstr("MESSAGES                       FORUMS",1);
+outstr("  1 Compact                      4 Select",1);
+outstr("  2 Read                         5 Add",1);
+outstr("  8 Import text",1);
+outstr("",1);
+outstr("USERS",1);
+outstr("  6 Add / edit",1);
+outstr("  7 Compact",1);
+outstr("  3 RESET DATABASE (deletes existing accounts)",1);
+outstr("",1);
+outstr("  9 Return to CP/M",1);
+outstr("",1);
+        outstr("Choice: ",4);
+		menuin(c,"123456789");
 		crlf(1);
 		switch(*c-0x30)
 		{

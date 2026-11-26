@@ -234,7 +234,7 @@ int	fd;			/*CLOSE USER FILE		*/
 {
 	int	userstatus;
 	int	correct;
-	char	place[SITELGTH];
+	char	place[SITELGTH+1];
 	char	passwd[7];
 #if	LOCKEM
 	char	temp[SECSIZ];

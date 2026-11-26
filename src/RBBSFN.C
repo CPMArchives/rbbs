@@ -65,54 +65,33 @@ Release 1: RBBS 4.0 Edit 18
 #include	"rbbs4.h"
 
 /****************************************************************/
-get_date()		/* gets a date in format mm/dd/yy	*/
+get_date()
 {
-#if	DATETIME
-	sprintf(sysdate,"%s %s",daytim(),ZONE);
-#else
-	int	mo,da,yr;
-	int	error;
-	int	leap;
-
-	do
-	{
-		error = FALSE;
-		outstr("Date <MM/DD/YY>: ",5);
-		instr("",sysdate,9);
-		crlf(1);
-		if(*(sysdate+2) != '/' || *(sysdate+5) != '/')
-			error = TRUE;
-		*(sysdate+2) = *(sysdate+5) = 0;
-		mo = atoi(sysdate);
-		da = atoi(sysdate+3);
-		yr = atoi(sysdate+6);
-		leap = yr%4;
-		if ( (mo < 1) || (mo > 12) )
-			error = TRUE;
-		else
-		{
-			switch(mo)
-			{
-				case 4:
-				case 6:
-				case 9:
-				case 11:		
-					if ( (da < 1) || (da > 30) )
-						error = TRUE;
-					break;
-				case 2:
-					if ( (da < 1) || (da > 28+leap) )
-						error = TRUE;
-					break;
-				default:
-					if ( (da < 1) || (da > 31) )
-						error = TRUE;
-					break;
-			}
-		}
-	} while(error);
-	*(sysdate+2) = *(sysdate+5) = '/';
-#endif
+    char stamp[5];
+    unsigned days;
+    int year, month, leap, size;
+    int lengths[12];
+    lengths[0]=31; lengths[1]=28; lengths[2]=31; lengths[3]=30;
+    lengths[4]=31; lengths[5]=30; lengths[6]=31; lengths[7]=31;
+    lengths[8]=30; lengths[9]=31; lengths[10]=30; lengths[11]=31;
+    bdos(105,stamp);
+    days=(stamp[0]&255)+((stamp[1]&255)<<8);
+    if (days) --days;
+    year=1978;
+    while (TRUE) {
+        leap=(!(year%4) && ((year%100) || !(year%400)));
+        size=365+leap;
+        if (days<size) break;
+        days-=size; ++year;
+    }
+    month=0;
+    while (TRUE) {
+        size=lengths[month];
+        if (month==1) size+=leap;
+        if (days<size) break;
+        days-=size; ++month;
+    }
+    sprintf(sysdate,"%02d/%02d/%02d",month+1,days+1,year%100);
 }
 /***************************************************************/
 displ_subj(fd,n,rec)
@@ -120,18 +99,18 @@ int	fd,n;
 char	*rec;
 {
 	int	i;
+	char area[9];
 
-	crlf(1);
-	for ( i = 1; i <= n; i++)
-	{
-		sprintf(tmpstr,"<%2d>: %8.8s",i,rec+8*i);
-		outstr(tmpstr,0);
-		if ( !(i % 4))
-			crlf(1);
-		else
-			outstr("    ",0);
-	}
-	crlf(1);
+    crlf(1);
+    outstr("FORUMS",1);
+    outstr("--------------------------",1);
+    for (i=1; i<=n; i++) {
+        movmem(rec+8*i,area,8); area[8]=0;
+        sprintf(tmpstr,"  %d %-8.8s",i,area);
+        if (!strcmp(area,"PERSONAL")) strcat(tmpstr," (private mail)");
+        outstr(tmpstr,1);
+    }
+    crlf(1);
 }
 /****************************************************************/
 load_cntrl(msgct,s)
@@ -225,8 +204,7 @@ int	msgct,print;
 {
 	int	i;
 
-	sprintf(tmpstr,"Current Message file: %s",cmsgfile);
-	outstr(tmpstr,2);
+	
 	for ( i = 1; (i <= msgct) && (!mno[i]); i++);
 	frstmsg = mno[i];
 	for ( i = msgct; (i >= 1) && (!mno[i]); i--);
@@ -234,13 +212,14 @@ int	msgct,print;
 	for ( i = 1, actmsg = 0; i <= msgct; i++)
 		if(mno[i])
 			++actmsg;
-	if (print)
-	{
-sprintf(tmpstr,"First Active Msg #: %3d   No. of Active Msgs: %3d",frstmsg,actmsg);
-		outstr(tmpstr,2);
-sprintf(tmpstr," Last Active Msg #: %3d    Total No. of Msgs: %3d",lastmsg,msgct);
-		outstr(tmpstr,1);
-	}
+    if (print) {
+        crlf(1);
+        outstr(cmsgfile,1);
+        outstr("--------------------------",1);
+        sprintf(tmpstr,"  Active messages:  %d",actmsg); outstr(tmpstr,1);
+        sprintf(tmpstr,"  Stored messages:  %d",msgct); outstr(tmpstr,1);
+        sprintf(tmpstr,"  First / last:     %d / %d",frstmsg,lastmsg); outstr(tmpstr,1);
+    }
 }
 /***************************************************************/
 prnt_txt(s,linenum)	/* print the output of the text buffer */
@@ -449,7 +428,7 @@ char	*f;
 	if (fopen(file,buf) != ERROR)
 	{
 		if (!expert)
-outstr("Hit CTL-S or s to Pause; any key to Resume.  Hit CTL-K or k to Abort.",2);
+outstr("Ctrl-S pauses; any key resumes. Ctrl-K stops output.",2);
 		crlf(1);
 		while ( (fgets(tmpstr,buf)) ) 
 		{
@@ -490,11 +469,17 @@ rexit()
 /****************************************************************/
 hexit()
 {
+	int request[3];
+	char args[2];
 	poke(0,0xc3);
 	poke(0x5b,0);
 
 #if	HANGUP
-	exec(HANG);
+	args[0]=args[1]=0;
+	request[0]=0x0266;
+	request[1]="BYE5    ";
+	request[2]=args;
+	bdos(60,request);
 #endif
 	exit();
 }

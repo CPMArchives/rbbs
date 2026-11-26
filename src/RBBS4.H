@@ -33,7 +33,7 @@ Release 1: RBBS 4.0 Edit 18  29 Jan 84
 * set to '+'.
 */
 
-#define	NEWFLAG		'*'	/* '*' = CP/M Access DENIED to new users
+#define	NEWFLAG		'+'	/* '*' = CP/M Access DENIED to new users
 				   '+' = CP/M Access OK
 				   '%' = Same as *, but no E or K	*/
 
@@ -51,7 +51,7 @@ Release 1: RBBS 4.0 Edit 18  29 Jan 84
 * input.
 */
 
-#define	PCREND		FALSE	/* TRUE: only .<cr> ends msg text input	*/
+#define	PCREND		TRUE	/* TRUE: only .<cr> ends msg text input	*/
 
 /************************************************************************
 * Set SENDOK TRUE to allow sending messages to non-users
@@ -103,7 +103,7 @@ Release 1: RBBS 4.0 Edit 18  29 Jan 84
 */
 
 #define	HANGUP		TRUE	/* TRUE: G command chains to HANGUP.COM	*/
-#define	HANG		"HANGUP"/* Default name of the HANGUP program	*/
+#define	HANG		"BYE"/* Default name of the HANGUP program	*/
 
 /************************************************************************
 * LOCKEM is only useful in a multi-user environment, such as TurboDOS,
@@ -128,7 +128,7 @@ Release 1: RBBS 4.0 Edit 18  29 Jan 84
 * three-character time zone.
 */
 
-#define	ZONE		"MST"	/* System Time Zone			*/
+#define	ZONE		"TST"	/* System Time Zone			*/
 
 /************************************************************************
 * If RBBS4 is not being used as a front-end program, and some other
@@ -148,7 +148,7 @@ Release 1: RBBS 4.0 Edit 18  29 Jan 84
 * DEFINE to TRUE, and RBBS4 will correctly write to LASTCALR.
 */
 
-#define LASTWRITE	TRUE		/* TRUE: LASTCALR file is written*/
+#define LASTWRITE	FALSE		/* TRUE: LASTCALR file is written*/
 #define LASTW		"15/A:LASTCALR"	/* Default name of file		*/
 
 /************************************************************************
@@ -157,8 +157,8 @@ Release 1: RBBS 4.0 Edit 18  29 Jan 84
 * in "15/B:", if that's where the files are.
 */
 
-#define	DRIVE		"15/A:"	/* Drive used to find ALL RBBS4		*/
-#define	DSK(fn)		"15/A:fn"/* support files			*/
+#define	DRIVE		"15/I:"	/* Drive used to find ALL RBBS4		*/
+#define	DSK(fn)		"15/I:fn"/* support files			*/
 
 /************************************************************************
 * This last customizable DEFINE may be a string of up to 30 characters,
@@ -166,7 +166,7 @@ Release 1: RBBS 4.0 Edit 18  29 Jan 84
 * that of the SYSOP.
 */
 
-#define	SYSITE		"El Paso, TX"	/* Home site of SYSOP		*/
+#define	SYSITE		"Chiayi, Taiwan"	/* Home site of SYSOP		*/
 
 /************************************************************************/
 /*		     END OF CUSTOMIZATION DEFINES			*/
@@ -199,6 +199,7 @@ Release 1: RBBS 4.0 Edit 18  29 Jan 84
 	int	cchoice;	/* Current .MSG file number -1		*/
 
 	int	sysop;		/* set if sysop logged in		*/
+	int keymenus;
 	int	expert;		/* Expert Flag				*/
 	int	rtnok;		/* Return OK Flag			*/
 	int	personal;	/* Set TRUE if current msgfile is	*/

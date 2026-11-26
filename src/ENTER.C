@@ -153,9 +153,9 @@ int	i;
 	int	j;
 
 	setptr(m,lp);
-	strcpy(tmpstr,"Enter Text");
+	strcpy(tmpstr,"Enter text");
 	if (!expert)
-		strcat(tmpstr," (?<cr> on a new line for help)");
+		strcat(tmpstr," (. to finish, ? for help)");
 	strcat(tmpstr,":");
 	outstr(tmpstr,2);
 #if	RULER
@@ -272,11 +272,19 @@ outstr("Use 'A' to Abort, or 'H' to edit 'To:', then 'S' or 'R' to Store again."
 			default:
 				break;
 		}
-	strcpy(tmpstr,"SELECT: ");
-	if (!expert)
-		strcat(tmpstr,"H, L, E, C, A, R, S, X, or ?: ");
+    if (!expert) {
+        crlf(1);
+outstr("MESSAGE OPTIONS",1);
+outstr("---------------------------------------------------------",1);
+outstr("  S Save        L Preview     H Edit header",1);
+outstr("  E Edit text   C Continue    A Discard",1);
+outstr("  X Expert      ? Help",1);
+        if (personal) outstr("  R Save another copy",1);
+        crlf(1);
+    }
+    strcpy(tmpstr,"Choice: ");
 	outstr(tmpstr,4);
-	instr("",cmd2,1);
+	menuin(cmd2,personal ? "HLSRCEAX?" : "HLSCEAX?");
 	crlf(1);
 	cmd = *cmd2 = toupper(*cmd2);
 	}
