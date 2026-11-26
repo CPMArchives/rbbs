@@ -1,0 +1,5 @@
+; See RBBS4.SUB and UTIL.SUB for applicable comments.
+;
+cc utlx -e8000
+;clink utlx -l utilfn logon enter rbbscio rbbsfn daytim tdosfn
+l2 utlx -l utilfn logon enter rbbscio rbbsfn daytim tdosfn

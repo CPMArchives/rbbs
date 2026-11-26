@@ -1,0 +1,8 @@
+; See RBBS4.SUB for applicable comments.
+; Note that if you use a value other than 8000 in RBBS4.SUB,
+; you MUST use that save value here.
+;
+cc util -e8000
+cc utilfn -e8000
+;clink util -f utilfn logon enter rbbscio rbbsfn daytim tdosfn
+l2 util -l utilfn logon enter rbbscio rbbsfn daytim tdosfn
