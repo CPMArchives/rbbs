@@ -1,55 +1,94 @@
-# RBBS 4.2 disk formats
+# RBBS 4.3 file formats
 
-All numbers below are byte offsets. A CP/M record is 128 bytes. Message bodies
-and USERS.CCC account-record size, field offsets and password representation
-are unchanged.
+A CP/M record is 128 bytes. USERS.CCC account records, passwords, individual
+.MSG files and message-body formats do not change. Forum ordering and account
+identity are preserved. All conversion is explicit through RBMIGR.
 
 ## SUBJECTS.CCC
 
-Legacy directories have one record and 2–8 total areas. Bytes 0–2 contain a
-two-digit count and NUL; bytes 3–7 are spaces. Each eight-byte, space-padded
-name begins at `8 * area_number`. PERSONAL is always area 1. Legacy files
-remain unchanged until a forum is added.
+| Format | Recognized by migrator | Area limit | Records |
+| --- | --- | --- | --- |
+| Legacy 4.1 | Count at 0; bytes 3–7 are spaces | 8 total | 1 |
+| 4.2 | V42 followed by NUL at bytes 3–6 | 17 total | 2 |
+| 4.3 | V43 followed by NUL at bytes 3–6 | 33 total | 3 |
 
-A 4.2 directory has two records (256 bytes). Count and name offsets are the
-same; bytes 3–6 contain `V42` followed by NUL, and byte 7 is a space. Area 17
-occupies bytes 136–143. Count is 2–17. Names are copied to fixed slots without
-writing a ninth terminator into the next slot. Both executables validate
-version, complete record reads, count, PERSONAL, filename syntax and duplicates
-before selection. Unknown versions and malformed files stop the program.
+Bytes 0–2 hold the two-digit total count and NUL. Each area name is an eight-byte
+space-padded slot at `8 * area_number`. PERSONAL is always area 1; GENERAL or
+another public area is required, so valid counts are 2–33. Area 33 occupies
+bytes 264–271. A V43 file is written as 384 bytes. Creation copies exactly eight
+bytes without a ninth terminator overwriting another slot.
 
-No forum deletion or reordering is supplied. A reading-position index continues
-to mean the same area; do not rearrange names manually.
+Runtime accepts V43 only. The migrator also validates the older formats against
+their own bounds, loads their complete records, and pads the added space. All
+readers check count, version, complete record reads, safe filenames, unique
+names and PERSONAL before using an index. Missing or unsupported formats stop
+the program. Ordinary startup never enlarges or converts a directory.
 
-## READPOS.CCC
+Keys 1–9 correspond to areas 1–9, and A–X to 10–33. The compact two-column
+listing uses at most seventeen rows. No deletion or reordering is introduced;
+a reading-position index keeps its original forum meaning.
 
-Record 0 starts with `RBBS42 READ1` followed by NUL; remaining header bytes are
-zero. Each subsequent record has the following layout:
+## READPOS.CCC — READ2
+
+Header record:
+
+| Offset | Contents |
+| --- | --- |
+| 0–12 | `RBBS43 READ2` followed by NUL |
+| 16 | Counter capacity: 32 |
+| 17 | Encoding identifier: 1, little-endian binary |
+| Other bytes | Zero; unsupported flags are rejected |
+
+Each subsequent 128-byte record contains:
 
 | Offset | Length | Contents |
 | --- | --- | --- |
-| 0 | 32 | Canonical uppercase account name, NUL terminated and zero padded |
-| 32 + 6*i | 6 | Decimal last-read value plus NUL and zero padding, public index i=0…15 |
+| 0 | 32 | Account name, NUL terminated and zero padded |
+| 32 | 64 | Thirty-two explicitly encoded little-endian two-byte values |
+| 96 | 32 | Reserved, zero |
 
-Index 0 is area 2; index 15 is area 17. Values are 0–32767. The format has no
-record-count header; records are scanned to the physical CP/M end of file.
-Names, not USERS.CCC slot numbers, identify records. Thus user compaction
-requires no paired renumbering and cannot assign one user's positions to another.
-Unknown headers, malformed values and I/O failures after opening stop the program.
+Values stay in 0–32767, matching the existing signed message-number range.
+Names remain the keys, independent of USERS.CCC slot numbers. Existing high-byte
+account-name bytes are preserved; this does not introduce a new character set.
+The capacity field is independent of the compiled active forum limit, but 4.3
+accepts capacity 32 only. Future capacity/encoding/extension data is rejected
+rather than silently overwritten. Single-record access is retained; the reserved
+space could support sixteen additional counters in a future explicit revision.
 
-If the file or account entry is absent, the existing seven USERS.CCC values
-initialize indexes 0–6, and indexes 7–15 start at zero. The next account save
-creates or appends a full record. READPOS.CCC becomes authoritative for all 16
-positions. The seven legacy fields remain mirrors limited to 999, their
-three-digit capacity; larger values are preserved in full in READPOS.CCC.
+Deletion, compaction and re-registration retain the 4.2 identity rules:
+compaction does not move named tracking to another account, new registrations
+explicitly overwrite any old same-name row with zeros, and deleted users cannot
+log in. Explicit maintenance account reset creates a fresh READ2 header and a
+zero-position SYSOP row. A missing row for an existing account is an error;
+ordinary login never guesses positions from legacy mirrors.
 
-Reads save positions immediately on returning to the main menu; forum changes
-and normal logout also save them. There is no promise of preserving a read
-interrupted before that save by power failure or carrier loss.
+All 32 positions are authoritative here. The original seven three-digit fields
+in USERS.CCC remain capped mirrors at 999; full values are not truncated in
+READPOS.CCC. Forum changes, completed read commands and normal logout save them.
 
-New accounts explicitly overwrite any old same-name entry with sixteen zeros.
-Marking an account deleted denies login; compacting USERS.CCC leaves its old
-reading row unreferenced. Re-registering the name resets that row. The explicit
-maintenance account reset also removes READPOS.CCC. Ordinary user edits retain
-all positions unless a position is explicitly edited. Both files are private
-board data under the same RCP/M user-area protection.
+## Explicit conversion
+
+The old READ1 header is `RBBS42 READ1` followed by NUL. It has one 128-byte row
+per name: 32 name bytes plus sixteen six-byte decimal fields. RBMIGR validates
+and converts all rows, including rows no longer referenced by USERS.CCC. It then
+adds any current users missing from that file, using their seven original
+counters. If no reading file exists, all users are seeded from those counters.
+Additional values start at zero. USERS.CCC is read without rewriting it.
+
+## Staging, commit and recovery
+
+`RBBS43.MIG` is a 128-byte migration journal. It starts with `RBBS43 MIG1` and
+NUL at 0–11; byte 16 records whether READPOS.CCC existed before migration.
+
+After validation and confirmation, RBMIGR creates the journal, writes
+SUBJECTS.NEW and READPOS.NEW, checks write/readback equality and validates their
+contents. Only then are originals renamed to SUBJECTS.BAK and, if present,
+READPOS.BAK. The verified .NEW files are installed as .CCC; the journal is
+removed last. Existing .NEW/.BAK files are never overwritten.
+
+If interrupted, runtime refuses the journal. Explicit RBMIGR RECOVER restores
+any originals already renamed to .BAK, leaves originals not yet renamed intact,
+removes a newly installed READPOS.CCC if originally absent, then removes staging
+files and the journal. It can be repeated across recovery interruptions.
+A malformed journal or missing required source/backup stops recovery and requires
+restoration of a complete backup. Successful migration retains .BAK files.

@@ -36,6 +36,7 @@ main()
 	keymenus=TRUE;
 	upstr("dummy");
 	setptr(m,lp);
+    ready43();
 	chk_user();
 #if	!PERSONLY
 	subject();
@@ -49,7 +50,7 @@ main()
 	while(TRUE)
 	{
         crlf(1);
-        sprintf(tmpstr,"RBBS 4.2.0 - SYSOP                            Forum: %s",cmsgfile);
+        sprintf(tmpstr,"RBBS 4.3.0 - SYSOP                            Forum: %s",cmsgfile);
         outstr(tmpstr,1);
 outstr("---------------------------------------------------------",1);
 outstr("",1);
@@ -64,6 +65,7 @@ outstr("  7 Compact",1);
 outstr("  3 RESET DATABASE (deletes existing accounts)",1);
 outstr("",1);
 outstr("  9 Return to CP/M",1);
+outstr("  Upgrade command: SYSUTLS:RBMIGR (board stopped)",1);
 outstr("",1);
         outstr("Choice: ",4);
 		menuin(c,"123456789");

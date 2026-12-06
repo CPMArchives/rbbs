@@ -63,6 +63,7 @@ main()
 	struct	_sum	s;
 	struct	_user	u;
 
+    ready43();
 	setmem(fflags,sizeof(fflags),FALSE);
 	outstr(VERSION,1);
 	belflg = FALSE;
@@ -232,7 +233,7 @@ struct	_sum	*s;
 		}
         if (!expert) {
             crlf(1);
-            sprintf(tmpstr,"RBBS 4.2.0                                    Forum: %s",cmsgfile);
+            sprintf(tmpstr,"RBBS 4.3.0                                    Forum: %s",cmsgfile);
             outstr(tmpstr,1);
 outstr("---------------------------------------------------------",1);
 outstr("",1);

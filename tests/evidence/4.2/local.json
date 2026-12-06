@@ -1,0 +1,12 @@
+{
+  "legacy_accounts_passwords_and_seven_positions_migrate": true,
+  "create_and_select_all_17_areas_in_both_executables": true,
+  "directory_version_bounds_exact_width_and_maximum": true,
+  "highest_area_post_read_separation_and_expert_shortcuts": true,
+  "restart_per_user_tracking_new_account_and_private_mail": true,
+  "account_compaction_preserves_named_tracking": true,
+  "maintenance_edits_full_width_counters_without_record_overflow": true,
+  "deleted_account_name_reuse_resets_all_counters": true,
+  "unknown_reading_position_version_stops_safely": true,
+  "corrupt_count_version_and_truncation_stop_safely": true
+}

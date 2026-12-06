@@ -95,23 +95,29 @@ get_date()
 }
 /***************************************************************/
 displ_subj(fd,n,rec)
-int	fd,n;
-char	*rec;
+int fd,n;
+char *rec;
 {
-	int	i;
-	char area[9];
-
+    int i,j,rows;
+    char area[9],right[9];
+    rows=(n+1)/2;
     crlf(1);
-    outstr("FORUMS - press 1-9 or A-H (10-17)",1);
-    outstr("--------------------------",1);
-    for (i=1; i<=n; i++) {
+    outstr("FORUMS - press 1-9 or A-X (10-33)",1);
+    outstr("---------------------------------------------------------",1);
+    for (i=1; i<=rows; ++i) {
         movmem(rec+8*i,area,8); area[8]=0;
-        sprintf(tmpstr,"  %c  %-8.8s (area %d)",AREA_KEYS[i-1],area,i);
-        if (!strcmp(area,"PERSONAL")) strcat(tmpstr," (private mail)");
+        sprintf(tmpstr," %c %-8.8s%-19s",AREA_KEYS[i-1],area,
+                i==1 ? " (private)" : "");
+        j=i+rows;
+        if (j<=n) {
+            movmem(rec+8*j,right,8); right[8]=0;
+            sprintf(tmpstr+strlen(tmpstr)," %c %-8.8s",AREA_KEYS[j-1],right);
+        }
         outstr(tmpstr,1);
     }
     crlf(1);
 }
+
 /****************************************************************/
 load_cntrl(msgct,s)
 int	msgct;

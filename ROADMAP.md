@@ -13,4 +13,4 @@ in the program. Dynamic forum listings must continue to reflect actual areas.
 Missing, malformed or oversized files must not make commands inaccessible.
 
 Reassigning command keys and launching custom actions require a separate design.
-This proposal is outside the 4.2.0 forum-capacity release.
+This proposal is outside the 4.3.0 forum-capacity release.

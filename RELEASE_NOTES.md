@@ -1,28 +1,24 @@
-# RBBS 4.2.0
+# RBBS 4.3.0
 
-RBBS now supports PERSONAL private mail plus sixteen public forums. Both the
-board and maintenance utility enforce the 17-area limit. Immediate keys 1–9
-select the first nine areas; A–H select areas 10–17. Expert command sequences
-such as F;H and R;1 continue to work.
+Supports 32 public forums plus PERSONAL, with immediate keys 1–9 and A–X and a
+compact two-column list. Both the board and maintenance utility enforce the
+33-area limit and track all 32 public reading positions.
 
-Existing 128-byte accounts, six-character passwords and message files are
-preserved. A versioned READPOS.CCC stores all sixteen reading positions and
-migrates the original seven values on first save. Account compaction and
-re-registration cannot transfer another caller's reading positions. The forum
-directory expands to a validated, explicitly marked two-record format when
-an area is added.
+READPOS.CCC now stores little-endian binary counters in one record per account,
+with explicit version/capacity/encoding fields and reserved space. Accounts,
+passwords and .MSG formats remain unchanged.
 
-The repository preserves RBBS 4.1 Edit 02 and HUMONGOUS RCP/M's existing
-adaptations as separate baseline commits. Maintained C source and native SUB
-files are authoritative; BDS C 1.60 plus DEFF15 rebuild both executables.
-Externals move to A000h to accommodate the enlarged board.
+Migration is an explicit maintenance command: SYSUTLS:RBMIGR. It accepts 4.1 and
+4.2 files, stages and verifies complete replacements, preserves backups and
+provides SYSUTLS:RBMIGR RECOVER for an interrupted conversion. No login performs
+conversion or silently initializes a missing reading file.
 
-Local CP/M, stopped-image upgrade and direct TCP BYE/AUTH checks passed on
-macOS, including posting and reading in area 17, private-mail isolation,
-expert shortcuts, AUTH access revocation, BYE logout and carrier-loss recovery.
-Evidence summaries and binary hashes are included in tests/evidence/.
+The migration program is a separate executable so its code does not consume
+board memory. BDS C 1.60 plus DEFF15 still builds the programs at the A000h
+externals base. The host installer installs all three programs without changing
+board data; conversion remains a separate deliberate action.
 
-Read UPGRADE.md before upgrading. RCP/M retains executable names RBBS41.COM
-and RBUTIL41.COM. Back up the complete stopped installation, including
-READPOS.CCC once created; no account reset is needed. No live installation or
-forum content was modified during qualification.
+Local functionality, migration/recovery, stopped-image installation and hosted
+Linux direct TCP BYE/AUTH qualification passed on disposable CP/M 3 images.
+All three hosted executables match the locally tested binary hashes. See
+QUALIFICATION.md and tests/evidence/hosted.json for the recorded results.
