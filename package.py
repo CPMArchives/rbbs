@@ -15,7 +15,7 @@ def package(board,output):
     if output.exists():raise ValueError('Output already exists')
     output.parent.mkdir(parents=True,exist_ok=True)
     with zipfile.ZipFile(output,'w',zipfile.ZIP_DEFLATED) as z:
-        for pattern in ('*.md','*.py','src/*','historical/*','tests/*.py','tests/evidence/**/*.json'):
+        for pattern in ('*.md','*.py','src/*','historical/*','tests/*.py','tests/evidence/**/*.json','ci/*.py','.github/workflows/*.yml'):
             for f in sorted(root.glob(pattern)):
                 if f.is_file():z.write(f,f.relative_to(root))
         for source,name in ((root/'build/local-final/result.json','qualification/local.json'),(root/'build/migration-final/result.json','qualification/migration.json'),(board/'compile.log','qualification/compile.log')):

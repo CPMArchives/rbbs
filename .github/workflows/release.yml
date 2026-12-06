@@ -1,0 +1,47 @@
+name: Qualify and publish RBBS 4.3
+on:
+  push:
+    branches: [main, rbbs43-forums]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: rbbs43-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Rebuild and qualify all programs and migration paths
+        env:
+          PYTHONUNBUFFERED: '1'
+        run: python3 ci/qualify_release.py
+      - name: Preserve qualification evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rbbs43-qualification-${{ github.sha }}
+          path: |
+            build/ci/report.json
+            build/ci/**/result.json
+            build/ci/candidate/BUILD.json
+            build/ci/candidate/compile.log
+            build/ci/remote/local.log
+            build/ci/remote/caller.log
+            build/releases/rbbs-4.3.0.zip*
+          if-no-files-found: ignore
+      - name: Publish verified release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v4.3.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Version 4.3.0 already exists; leaving its tag and assets unchanged.'
+            exit 0
+          fi
+          gh release create v4.3.0 \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title 'RBBS 4.3.0' --notes-file RELEASE_NOTES.md \
+            build/releases/rbbs-4.3.0.zip build/releases/rbbs-4.3.0.zip.sha256
