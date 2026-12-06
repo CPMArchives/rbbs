@@ -1,36 +1,39 @@
 # RBBS for CP/M
 
-Maintained continuation of **RBBS 4.1 Edit 02**, by John C. Gilbert and
-Frank J. Wancho. **4.2.0** supports **16 public forums plus
-PERSONAL private mail**. See [PROVENANCE.md](PROVENANCE.md) for the original
-public-domain dedication and source history.
+Maintained continuation of RBBS 4.1 Edit 02 by John C. Gilbert and Frank J.
+Wancho. **RBBS 4.3.0 is in qualification**, expanding capacity to **32 public
+forums plus PERSONAL**. Version 4.2.0 remains the published release until the
+remaining direct TCP BYE/AUTH check passes.
 
-The maintained C source is in `src/`. The initial Git commits preserve the
-original source and the existing HUMONGOUS RCP/M adaptations separately.
-Do not edit generated `build/*/configured` copies. The obsolete UTLX 4.0-to-4.1
-conversion tool is preserved in `historical/`; it is not built or supported
-against 4.2 data. RBBS4.SUB and UTIL.SUB are updated for the maintained build.
+Source lives in `src/`. Git history preserves upstream 4.1.02, the HUMONGOUS
+RCP/M adaptations, and the released 4.2.0. The historical UTLX converter is not
+supported against current data. See [PROVENANCE.md](PROVENANCE.md).
 
-## Using the board
+## Use
 
-Press F to select a forum. Keys 1–9 select areas 1–9; A–H select areas
-10–17. The list shows each key and its area number. PERSONAL is area 1.
-Normal menus respond immediately; expert mode retains Return and semicolon
-commands, including `F;H` and `R;1`. Message entry ends with a period on a
-line by itself. RCP/M continues to launch the board as `RBBS41.COM` and
-maintenance as `RBUTIL41.COM`, preserving the existing BYE/AUTH admission rule.
+F lists forums in two columns. Immediate keys 1–9 select areas 1–9; A–X select
+areas 10–33. PERSONAL stays area 1. Expert mode retains Return and semicolon
+commands, including `F;X` and `R;1`. Finish message text with a period on its own
+line. Maintenance can create 33 total areas and edit all 32 reading positions.
 
-Maintenance option 5 adds forums, up to 17 total. Names contain 1–8 letters,
-digits, hyphens or underscores and must be unique. Option 4 selects an area;
-option 6 edits users and all 16 reading positions. Option 3 explicitly resets
-accounts and reading positions; it is never part of an upgrade.
+Migration is an **explicit sysop maintenance command**, never part of login:
+
+```
+SYSUTLS:RBMIGR
+SYSUTLS:RBMIGR RECOVER
+```
+
+The first converts 4.1/4.2 files after confirmation. RECOVER rolls back an
+interrupted conversion. Normal board and maintenance startup refuse unmigrated
+files and an incomplete migration marker. See [UPGRADE.md](UPGRADE.md) before
+using either command.
 
 ## Build
 
-Requires Python 3, a native z80pack cpmsim runtime, stock z80pack CP/M 3 media,
-raw-image cpmtools and the author's `bdsc-all.zip` compiler distribution.
-The compiler archive is not redistributed here. The reference archive SHA-256
-is `bf5ab207081acb50729471fd29bf40ee63b3800e7617144e358e7533da558c0c`.
+Requires Python 3, native z80pack cpmsim, stock CP/M 3 media, raw-image cpmtools,
+and the author's `bdsc-all.zip`. The reference compiler archive SHA-256 is
+`bf5ab207081acb50729471fd29bf40ee63b3800e7617144e358e7533da558c0c`.
+The compiler distribution is not included.
 
 ```sh
 python3 build.py --compiler /path/to/bdsc-all.zip \
@@ -38,41 +41,41 @@ python3 build.py --compiler /path/to/bdsc-all.zip \
   --tools /path/to/cpmtools --output build/candidate
 ```
 
-The default profile is the HUMONGOUS RCP/M integration: private data in I15,
-CP/M 3 clock, BYE5 RSX logout, independent password authentication and compact
-immediate-key menus. `--drive 15/I:` and `--site 'Chiayi, Taiwan'` configure
-those two site settings. Other compile-time options remain in `src/RBBS4.H`;
-BYE5/CP/M 3 integrations are target-specific C code and must be adapted and
-qualified for other hosts. The board is not claimed to be a drop-in CP/M 2.2 build.
+Builds RBBS4.COM, UTIL.COM and MIGRATE.COM using BDS C 1.60 plus DEFF15, with
+externals at A000h and CLINK's reference table at 1000h. The migration program
+is separate so its conversion code does not occupy board memory. Native SUB
+scripts are also supplied. Generated build copies are not authoritative source.
 
-BDS C 1.60 uses DEFF15 compatibility routines. Externals start at A000h;
-CLINK's reference table is 1000h. Both RBBS4.COM and UTIL.COM are built.
-BUILD.json records source, compiler and executable hashes plus memory maps.
-A new output directory is required for each build.
+Defaults target HUMONGOUS RCP/M: I15 private data, CP/M 3 clock, BYE5 RSX logout,
+independent passwords, and immediate-key menus. `--drive 15/I:` and
+`--site 'Chiayi, Taiwan'` override those site settings. This is not a qualified
+CP/M 2.2 or generic modem-host build. Other profiles need their own adaptation.
 
-## Upgrade and qualification
-
-See [UPGRADE.md](UPGRADE.md) and [FORMAT.md](FORMAT.md). Build artifacts never
-contain accounts or message-base data. New installations start with ordinary
-legacy accounts and migrate reading positions on first save.
-
-`tests/qualify.py` runs CP/M tests on fresh disposable disks:
+## Qualification and installation
 
 ```sh
 python3 tests/qualify.py --stock /path/to/z80pack \
   --runtime /path/to/cpmsim --tools /path/to/cpmtools \
   --board build/candidate --output build/local-check
-```
-
-`tests/qualify_remote.py` uses disposable copies of A:/I: from an isolated
-RBBS41 fixture (with TEST-CREDENTIALS.json), upgrades the executables, and
-checks area 17 over TCP under BYE/AUTH. Existing J:/P: fixture images are only
-linked, not written. The fixture must have empty GENERAL and TEST forums.
-
-```sh
+python3 tests/migration43.py --stock /path/to/z80pack \
+  --runtime /path/to/cpmsim --tools /path/to/cpmtools \
+  --board build/candidate --output build/migration-check
 python3 tests/qualify_remote.py --instance /path/to/RBBS41-Test \
-  --board build/candidate --tools /path/to/cpmtools --output build/remote-check
+  --stock /path/to/z80pack --tools /path/to/cpmtools \
+  --board build/candidate --output build/remote-check
 ```
 
-See [QUALIFICATION.md](QUALIFICATION.md) for evidence and tested scope.
-Configurable menu displays are tracked in [ROADMAP.md](ROADMAP.md).
+All checks use disposable images. The remote fixture needs an empty GENERAL
+forum, the existing BYE/AUTH setup and TEST-CREDENTIALS.json. Its A:/I: images
+are copied; J:/P: test library images are linked and are not written. The remote
+check explicitly runs RBMIGR offline before checking the board under BYE/AUTH.
+
+After qualification, `install_rcpm.py` can install the three executables and
+help into a stopped macOS/Linux RCP/M installation, preserving and backing up
+its disk images. It does **not** migrate files; the sysop must run RBMIGR.
+For admission compatibility, the board remains A15:RBBS41.COM, maintenance
+I13:RBUTIL41.COM, and migration I13:RBMIGR.COM. Broader executable renaming is
+not included in this change.
+
+See [FORMAT.md](FORMAT.md), [QUALIFICATION.md](QUALIFICATION.md) and
+[ROADMAP.md](ROADMAP.md). Configurable menu displays remain follow-up work.

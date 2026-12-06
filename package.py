@@ -15,12 +15,12 @@ def package(board,output):
     if output.exists():raise ValueError('Output already exists')
     output.parent.mkdir(parents=True,exist_ok=True)
     with zipfile.ZipFile(output,'w',zipfile.ZIP_DEFLATED) as z:
-        for pattern in ('*.md','*.py','src/*','historical/*','tests/*.py','tests/evidence/*.json'):
+        for pattern in ('*.md','*.py','src/*','historical/*','tests/*.py','tests/evidence/**/*.json'):
             for f in sorted(root.glob(pattern)):
                 if f.is_file():z.write(f,f.relative_to(root))
-        for source,name in ((root/'build/qualify-final/result.json','qualification/local.json'),(root/'build/upgrade-check-02/result.json','qualification/upgrade.json'),(board/'compile.log','qualification/compile.log')):
+        for source,name in ((root/'build/local-final/result.json','qualification/local.json'),(root/'build/migration-final/result.json','qualification/migration.json'),(board/'compile.log','qualification/compile.log')):
             if source.is_file():z.write(source,name)
-        for name in ('RBBS4.COM','UTIL.COM','BUILD.json'):z.write(board/name,name)
+        for name in ('RBBS4.COM','UTIL.COM','MIGRATE.COM','BUILD.json'):z.write(board/name,name)
         for name in ('HELP.CCC','MSGHELP.CCC','SELHELP.CCC'):
             z.write(board/'configured'/name,'configured/'+name)
     digest=hashlib.sha256(output.read_bytes()).hexdigest()

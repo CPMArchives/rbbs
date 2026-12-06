@@ -1,12 +1,16 @@
 {
+  "normal_startup_refuses_legacy_and_cancel_leaves_data_unchanged": true,
   "legacy_accounts_passwords_and_seven_positions_migrate": true,
-  "create_and_select_all_17_areas_in_both_executables": true,
+  "compact_two_column_list_fits_80_by_24": true,
+  "create_and_select_all_33_areas_in_both_executables": true,
   "directory_version_bounds_exact_width_and_maximum": true,
   "highest_area_post_read_separation_and_expert_shortcuts": true,
+  "reply_post_at_area_33": true,
   "restart_per_user_tracking_new_account_and_private_mail": true,
   "account_compaction_preserves_named_tracking": true,
   "maintenance_edits_full_width_counters_without_record_overflow": true,
   "deleted_account_name_reuse_resets_all_counters": true,
   "unknown_reading_position_version_stops_safely": true,
-  "corrupt_count_version_and_truncation_stop_safely": true
+  "corrupt_count_version_and_truncation_stop_safely": true,
+  "explicit_account_reset_initializes_binary_tracking": true
 }

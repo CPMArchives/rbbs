@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise a disposable copy of the RBBS 4.1 installation over raw TCP."""
+"""Exercise a disposable copy of the RBBS 4.3 installation over raw TCP."""
 import argparse
 import json
 import os
@@ -40,6 +40,29 @@ def check(a):
     for i,name in enumerate(names,1):
         rec[i*8:i*8+8]=name.ljust(8).encode()
         if i>4:put('i',15,name+'.MSG',b'')
+    put('i',15,'SUBJECTS.CCC',rec)
+    # Run the explicit CP/M migration on the stopped disposable copy first.
+    migration=root/'migration-machine'
+    (migration/'disks').mkdir(parents=True);(migration/'conf').mkdir()
+    for kind in ('server','client'):(migration/f'conf/net_{kind}.conf').write_text('# Offline explicit migration\n')
+    shutil.copyfile(a.stock/'cpmsim/disks/library/cpm3-1.dsk',migration/'disks/drivea.dsk')
+    tool('cpmrm','-f','ibm-3740',migration/'disks/drivea.dsk','0:PROFILE.SUB')
+    os.symlink(root/'disks/drivei.dsk',migration/'disks/drivei.dsk')
+    put('i',0,'RBMIGR.COM',(a.board/'MIGRATE.COM').read_bytes())
+    put('i',13,'RBMIGR.COM',(a.board/'MIGRATE.COM').read_bytes())
+    migrator=Machine(migration,root/'runtime/cpmsim',migration/'migration.log')
+    try:
+        migrator.read(b'A>');os.write(migrator.master,b'I:RBMIGR\r')
+        migrator.read(b'Convert forum directory and reading positions')
+        os.write(migrator.master,b'Y');converted=migrator.read(b'A>')
+        assert b'Migration complete' in converted
+    finally:migrator.close()
+    tool('cpmrm','-f','z80pack-hd',root/'disks/drivei.dsk','0:RBMIGR.COM')
+    rec=bytearray(b' '*384);rec[:7]=b'33\0V43\0'
+    names=['PERSONAL','GENERAL','CPM','TEST']+['AREA'+str(i) for i in range(5,34)]
+    for i,name in enumerate(names,1):
+        rec[i*8:i*8+8]=name.ljust(8).encode()
+        if i>17:put('i',15,name+'.MSG',b'')
     put('i',15,'SUBJECTS.CCC',rec)
     with socket.socket() as probe:
         probe.bind(('127.0.0.1',0)); port=probe.getsockname()[1]
@@ -86,9 +109,12 @@ def check(a):
         send(password,b'Command:')
         result['public_entry_from_work']=True
         listing=send('F',b'Forum number:',key=True)
-        assert all(x in listing for x in (b'PERSONAL',b'GENERAL',b'CPM',b'TEST',b'AREA17'))
+        assert all(x in listing for x in (b'PERSONAL',b'GENERAL',b'CPM',b'TEST',b'AREA33'))
         caller.sendall(b'0Z\r\n')
-        send('H',b'Command:',key=True)
+        send('X',b'Command:',key=True)
+        for key,name in [('H','AREA17'),('I','AREA18'),('P','AREA25'),('Q','AREA26'),('X','AREA33')]:
+            send('F',b'Forum number:',key=True)
+            assert name.encode() in send(key,b'Command:',key=True)
         result['forum_selection_and_invalid_input']=True
         send('E',b'To:',key=True)
         send('',b'Subject:')
@@ -101,7 +127,7 @@ def check(a):
         general=send('m',b'Command:',key=True)
         assert b'Active messages:  0' in general
         send('F',b'Forum number:',key=True)
-        send('H',b'Command:',key=True)
+        send('X',b'Command:',key=True)
         send('R',b'Message Number:',key=True)
         body=send('1',b'Command:')
         assert b'PERSISTENT TEST AREA CONTENT' in body
@@ -114,12 +140,27 @@ def check(a):
         send('C',b'A0:SYSTEM>',key=True)
         denied=send('TYPE I15:USERS.CCC',b'A0:SYSTEM>')
         assert b'SYSOP' not in denied
+        denied=send('TYPE I15:READPOS.CCC',b'A0:SYSTEM>')
+        assert b'RBBS43 READ2' not in denied
+        denied=send('I13:RBMIGR',b'A0:SYSTEM>')
+        assert b'explicit maintenance migration' not in denied
         result['cpm_return_revokes_private_access']=True
+        result['migration_utility_and_binary_positions_remain_private']=True
+        # Exercise private maintenance with resident BYE/AUTH still loaded.
+        os.write(guest.master,b'\x02');guest.read(b'A0:SYSTEM>')
+        os.write(guest.master,b'SYSUTLS:RBMIGR\r')
+        local=guest.read(b'A0:SYSTEM>');assert b'Already RBBS 4.3' in local
+        os.write(guest.master,b'SYSUTLS:RBUTIL41\r');guest.read(b'Choice:')
+        os.write(guest.master,b'4');guest.read(b'Forum number:')
+        os.write(guest.master,b'X');local=guest.read(b'Choice:');assert b'AREA33' in local
+        os.write(guest.master,b'9');guest.read(b'A0:SYSTEM>')
+        os.write(guest.master,b'\x02');guest.read(b'A0:SYSTEM>')
+        result['private_migration_and_area_33_maintenance_under_bye_auth']=True
         send('RBBS',b'Enter your name:')
         send('SYSOP',b'Password:')
         send(password,b'Command:')
         send('F',b'Forum number:',key=True)
-        send('H',b'Command:',key=True)
+        send('X',b'Command:',key=True)
         send('R',b'Message Number:',key=True)
         body=send('1',b'Command:')
         assert b'PERSISTENT TEST AREA CONTENT' in body
@@ -154,9 +195,10 @@ def check(a):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--instance',type=Path,required=True)
+    p.add_argument('--stock',type=Path,required=True)
     p.add_argument('--board',type=Path,required=True)
     p.add_argument('--tools',type=Path,required=True)
     p.add_argument('--output',type=Path,required=True)
     a=p.parse_args()
-    for name in ('instance','board','tools','output'):setattr(a,name,getattr(a,name).resolve())
+    for name in ('instance','stock','board','tools','output'):setattr(a,name,getattr(a,name).resolve())
     check(a)

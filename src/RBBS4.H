@@ -12,11 +12,14 @@ Release 1: RBBS 4.0 Edit 18  29 Jan 84
 
 */
 
-#define VERSION "RBBS 4.2.0 (CPMArchives)"
-#define PUBLIC_AREAS 16
+#define VERSION "RBBS 4.3.0 (CPMArchives)"
+#define PUBLIC_AREAS 32
 #define TOTAL_AREAS (PUBLIC_AREAS+1)
-#define AREA_BYTES 256
-#define AREA_KEYS "123456789ABCDEFGH"
+#define AREA_BYTES 384
+#define AREA_RECORDS (AREA_BYTES/SECSIZ)
+#define POS_MAGIC "RBBS43 READ2"
+#define POS_CAPACITY 32
+#define AREA_KEYS "123456789ABCDEFGHIJKLMNOPQRSTUVWX"
 
 /************************************************************************
 * Set PERSONLY to TRUE if generating a system to use PERSONAL only

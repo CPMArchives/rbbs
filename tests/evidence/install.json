@@ -1,0 +1,8 @@
+{
+  "live_console_lock_refused": true,
+  "unfinished_host_upgrade_refused": true,
+  "all_three_executables_installed_and_read_back": true,
+  "private_full_image_backups": true,
+  "host_install_preserves_legacy_accounts_messages_and_formats": true,
+  "migration_requires_subsequent_explicit_cp_m_command": true
+}

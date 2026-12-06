@@ -1,0 +1,9 @@
+{
+  "explicit_42_conversion_preserves_all_16_orphans_fallback_accounts_and_backups": true,
+  "explicit_recovery_restores_both_inputs_at_all_five_commit_boundaries_41_and_42": true,
+  "unknown_invalid_legacy_values_and_noncanonical_names_rejected_before_conversion": true,
+  "duplicate_source_rows_leave_inputs_intact_and_recover_cleanly": true,
+  "existing_backups_never_overwritten": true,
+  "existing_high_byte_account_names_and_positions_preserved": true,
+  "unsupported_binary_capacity_encoding_extensions_and_range_rejected": true
+}

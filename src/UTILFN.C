@@ -232,6 +232,7 @@ nu_user()
 	sprintf(tmpstr,"MAX REC: %3d",1);
 	Rriterec(fd,0,1,tmpstr);
 	close(fd);
+    initpos();
 }
 /****************************************************************/
 rite_user(u)
@@ -334,7 +335,7 @@ add_subj()
     fd=openfile(DSK(SUBJECTS.CCC));
     n=rdareas(fd,rec);
     if (n>=TOTAL_AREAS) {
-        close(fd); outstr("Maximum: 16 public forums plus PERSONAL.",2); return;
+        close(fd); outstr("Maximum: 32 public forums plus PERSONAL.",2); return;
     }
     displ_subj(fd,n,rec);
     while (TRUE) {

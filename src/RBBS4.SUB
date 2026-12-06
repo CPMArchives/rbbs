@@ -1,4 +1,4 @@
-; BDS C 1.60, DEFF15. The complete maintained 4.2 build.
+; BDS C 1.60, DEFF15. The complete maintained 4.3 build.
 cc rbbs4 -eA000
 cc mainop -eA000
 cc logon -eA000

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build maintained RBBS 4.2 sources with BDS C 1.60 and DEFF15."""
+"""Build maintained RBBS 4.3 sources with BDS C 1.60 and DEFF15."""
 import argparse
 import hashlib
 import json
@@ -109,23 +109,24 @@ def build(args):
     try:
         guest.read(b'A>')
         guest.command('I:')
-        for name in ('RBBS4', 'MAINOP', 'LOGON', 'ENTER', 'RBBSFN', 'RBBSCIO', 'UTIL', 'UTILFN', 'AREAS', 'READPOS'):
+        for name in ('RBBS4', 'MAINOP', 'LOGON', 'ENTER', 'RBBSFN', 'RBBSCIO', 'UTIL', 'UTILFN', 'AREAS', 'READPOS', 'MIGRATE'):
             guest.command('CC ' + name + ' -eA000')
         guest.command('CLINK RBBS4 -f MAINOP LOGON ENTER RBBSCIO READPOS AREAS RBBSFN DEFF15 -r 1000')
         guest.command('CLINK UTIL -f UTILFN LOGON MAINOP ENTER RBBSCIO READPOS AREAS RBBSFN DEFF15 -r 1000')
+        guest.command('CLINK MIGRATE -f READPOS AREAS RBBSCIO RBBSFN DEFF15 -r 1000')
     finally:
         guest.close()
-    for name in ('RBBS4.COM', 'UTIL.COM'):
+    for name in ('RBBS4.COM', 'UTIL.COM', 'MIGRATE.COM'):
         tool('cpmcp', '-f', 'z80pack-hd', image, '0:'+name, out/name)
     (out/'BUILD.json').write_text(json.dumps({
-        'rbbs_version': '4.2.0', 'compiler': 'BDS C 1.60 with DEFF15',
+        'rbbs_version': '4.3.0', 'compiler': 'BDS C 1.60 with DEFF15',
         'inputs': {str(p): hashlib.sha256(p.read_bytes()).hexdigest()
                    for p in (args.compiler,)},
         'source': {n:hashlib.sha256((source/n).read_bytes()).hexdigest() for n in files},
         'profile': {'drive':args.drive,'site':args.site,'externals':'A000'},
         'memory': re.findall(r'Last code address: ([0-9A-F]+).*?Externals start at ([0-9A-F]+), occupy ([0-9A-F]+) bytes, last byte at ([0-9A-F]+)', (out/'compile.log').read_text(),re.S),
         'outputs': {n: hashlib.sha256((out/n).read_bytes()).hexdigest()
-                    for n in ('RBBS4.COM', 'UTIL.COM')},
+                    for n in ('RBBS4.COM', 'UTIL.COM', 'MIGRATE.COM')},
     }, indent=2)+'\n')
 
 
@@ -137,7 +138,7 @@ if __name__ == '__main__':
     p.add_argument('--stock', type=Path, required=True)
     p.add_argument('--runtime', type=Path, required=True)
     p.add_argument('--tools', type=Path, required=True)
-    p.add_argument('--output', type=Path, default=Path('build/rbbs42'))
+    p.add_argument('--output', type=Path, default=Path('build/rbbs43'))
     a = p.parse_args()
     for name in ('stock', 'runtime', 'tools'):
         setattr(a, name, getattr(a, name).resolve())

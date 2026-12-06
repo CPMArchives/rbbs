@@ -1,0 +1,3 @@
+; Explicit migration utility; shared modules must match RBBS4.SUB.
+cc migrate -eA000
+clink migrate -f readpos areas rbbscio rbbsfn deff15 -r 1000
