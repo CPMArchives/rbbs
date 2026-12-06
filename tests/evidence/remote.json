@@ -1,6 +1,14 @@
 {
-  "status": "blocked",
-  "reason": "Execution sandbox denies binding a localhost listener",
-  "version": "4.3.0",
-  "offline_migration_preflight": "passed"
+  "welcome_banner": true,
+  "direct_private_entry_denied": true,
+  "public_entry_from_work": true,
+  "forum_selection_and_invalid_input": true,
+  "forum_separation_and_readback": true,
+  "single_key_menus_and_expert_command_lines": true,
+  "cpm_return_revokes_private_access": true,
+  "migration_utility_and_binary_positions_remain_private": true,
+  "private_migration_and_area_33_maintenance_under_bye_auth": true,
+  "message_persists_after_board_reentry": true,
+  "g_disconnect": true,
+  "carrier_loss_recovery": true
 }

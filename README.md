@@ -1,9 +1,8 @@
 # RBBS for CP/M
 
 Maintained continuation of RBBS 4.1 Edit 02 by John C. Gilbert and Frank J.
-Wancho. **RBBS 4.3.0 is in qualification**, expanding capacity to **32 public
-forums plus PERSONAL**. Version 4.2.0 remains the published release until the
-remaining direct TCP BYE/AUTH check passes.
+Wancho. **RBBS 4.3.0** supports **32 public forums plus PERSONAL**. Local and hosted
+Linux qualification passed, including direct TCP operation under BYE/AUTH.
 
 Source lives in `src/`. Git history preserves upstream 4.1.02, the HUMONGOUS
 RCP/M adaptations, and the released 4.2.0. The historical UTLX converter is not
@@ -70,7 +69,7 @@ forum, the existing BYE/AUTH setup and TEST-CREDENTIALS.json. Its A:/I: images
 are copied; J:/P: test library images are linked and are not written. The remote
 check explicitly runs RBMIGR offline before checking the board under BYE/AUTH.
 
-After qualification, `install_rcpm.py` can install the three executables and
+`install_rcpm.py` can install the three executables and
 help into a stopped macOS/Linux RCP/M installation, preserving and backing up
 its disk images. It does **not** migrate files; the sysop must run RBMIGR.
 For admission compatibility, the board remains A15:RBBS41.COM, maintenance

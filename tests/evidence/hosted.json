@@ -1,0 +1,80 @@
+{
+  "commit": "9d34eda6c14dd2a8ef7bc632cb547352034dfb42",
+  "runtime_input_sha256": "af838b12f99e03b85cb0748dab55ea8b70c0f267a53fe6c2d0e2fe296655cb85",
+  "compiler_input_sha256": "bf5ab207081acb50729471fd29bf40ee63b3800e7617144e358e7533da558c0c",
+  "binary_hashes": {
+    "RBBS4.COM": "36231290f51193043a309afefae376375c4b6aa3ce1b18a2fcfd56ee0366cdcb",
+    "UTIL.COM": "9d98b7ac8e50c0316b452b0271678a5b228fe52b2e04e283e8da1c0e6759df53",
+    "MIGRATE.COM": "82195951f0ed4dfcbe8cae6f4a6e2669d5139179b44e911eb30a585a8d71e3a1"
+  },
+  "memory": [
+    [
+      "9A8A",
+      "A000",
+      "0BDD",
+      "ABDC"
+    ],
+    [
+      "906F",
+      "A000",
+      "0B97",
+      "AB96"
+    ],
+    [
+      "5BF5",
+      "A000",
+      "0B97",
+      "AB96"
+    ]
+  ],
+  "results": {
+    "local": {
+      "normal_startup_refuses_legacy_and_cancel_leaves_data_unchanged": true,
+      "legacy_accounts_passwords_and_seven_positions_migrate": true,
+      "compact_two_column_list_fits_80_by_24": true,
+      "create_and_select_all_33_areas_in_both_executables": true,
+      "directory_version_bounds_exact_width_and_maximum": true,
+      "highest_area_post_read_separation_and_expert_shortcuts": true,
+      "reply_post_at_area_33": true,
+      "restart_per_user_tracking_new_account_and_private_mail": true,
+      "account_compaction_preserves_named_tracking": true,
+      "maintenance_edits_full_width_counters_without_record_overflow": true,
+      "deleted_account_name_reuse_resets_all_counters": true,
+      "unknown_reading_position_version_stops_safely": true,
+      "corrupt_count_version_and_truncation_stop_safely": true,
+      "explicit_account_reset_initializes_binary_tracking": true
+    },
+    "migration": {
+      "explicit_42_conversion_preserves_all_16_orphans_fallback_accounts_and_backups": true,
+      "explicit_recovery_restores_both_inputs_at_all_five_commit_boundaries_41_and_42": true,
+      "unknown_invalid_legacy_values_and_noncanonical_names_rejected_before_conversion": true,
+      "duplicate_source_rows_leave_inputs_intact_and_recover_cleanly": true,
+      "existing_backups_never_overwritten": true,
+      "existing_high_byte_account_names_and_positions_preserved": true,
+      "unsupported_binary_capacity_encoding_extensions_and_range_rejected": true
+    },
+    "install": {
+      "live_console_lock_refused": true,
+      "unfinished_host_upgrade_refused": true,
+      "all_three_executables_installed_and_read_back": true,
+      "private_full_image_backups": true,
+      "host_install_preserves_legacy_accounts_messages_and_formats": true,
+      "migration_requires_subsequent_explicit_cp_m_command": true
+    },
+    "remote": {
+      "welcome_banner": true,
+      "direct_private_entry_denied": true,
+      "public_entry_from_work": true,
+      "forum_selection_and_invalid_input": true,
+      "forum_separation_and_readback": true,
+      "single_key_menus_and_expert_command_lines": true,
+      "cpm_return_revokes_private_access": true,
+      "migration_utility_and_binary_positions_remain_private": true,
+      "private_migration_and_area_33_maintenance_under_bye_auth": true,
+      "message_persists_after_board_reentry": true,
+      "g_disconnect": true,
+      "carrier_loss_recovery": true
+    }
+  },
+  "workflow_run_url": "https://github.com/CPMArchives/rbbs/actions/runs/47671681959"
+}

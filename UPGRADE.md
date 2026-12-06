@@ -1,7 +1,8 @@
 # Upgrade to RBBS 4.3.0
 
-This version is in qualification. Do not update a live installation until the
-remaining direct TCP BYE/AUTH check passes. Test with disposable copies first.
+4.3.0 passed local functional, migration/recovery, installer and hosted Linux
+direct TCP BYE/AUTH qualification. Qualify an upgrade on a disposable copy of
+your installation before applying it.
 
 1. Stop RCP/M and back up the complete installation, including A:/I: images,
    SYSOP.DOC and state/. Retain the old executables with that backup.

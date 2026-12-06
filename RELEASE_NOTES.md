@@ -1,4 +1,4 @@
-# RBBS 4.3.0 — qualification candidate
+# RBBS 4.3.0
 
 Supports 32 public forums plus PERSONAL, with immediate keys 1–9 and A–X and a
 compact two-column list. Both the board and maintenance utility enforce the
@@ -18,6 +18,7 @@ board memory. BDS C 1.60 plus DEFF15 still builds the programs at the A000h
 externals base. The host installer installs all three programs without changing
 board data; conversion remains a separate deliberate action.
 
-Local functionality and migration/recovery tests passed on disposable CP/M 3
-images. Direct TCP BYE/AUTH qualification remains pending because the execution
-sandbox denies localhost listeners. This is not yet a published 4.3.0 release.
+Local functionality, migration/recovery, stopped-image installation and hosted
+Linux direct TCP BYE/AUTH qualification passed on disposable CP/M 3 images.
+All three hosted executables match the locally tested binary hashes. See
+QUALIFICATION.md and tests/evidence/hosted.json for the recorded results.

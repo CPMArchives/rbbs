@@ -1,7 +1,7 @@
-# RBBS 4.3.0 candidate qualification — 2026-12-06
+# RBBS 4.3.0 qualification — 2026-12-07
 
-**Status: local functional, migration/recovery and stopped-image installer checks
-passed. Direct TCP BYE/AUTH qualification is pending. No 4.3.0 release published.**
+**Status: local functional, migration/recovery, stopped-image installation and
+hosted Linux direct TCP BYE/AUTH qualification passed.**
 
 All work used disposable images. No live installation or forum content was changed.
 
@@ -22,7 +22,7 @@ All work used disposable images. No live installation or forum content was chang
 | Existing backups preserved; repeated completed conversion is a no-op | PASS |
 | Installer stages all three programs with checksums/readbacks and private backups | PASS |
 | Installer refuses running/incomplete host state and never migrates data | PASS |
-| Actual area 33 operation, private maintenance, logout, recovery and AUTH over TCP | BLOCKED: localhost bind denied by execution sandbox |
+| Actual area 33 operation, private maintenance, logout, recovery and AUTH over TCP | PASS: hosted Linux run |
 
 Measured BDS C 1.60/DEFF15 layout:
 
@@ -32,9 +32,9 @@ Measured BDS C 1.60/DEFF15 layout:
 | UTIL.COM | 906Fh | A000h, 0B97h bytes | AB96h |
 | MIGRATE.COM | 5BF5h | A000h, 0B97h bytes | AB96h |
 
-The board still fits below A000h; no external-base change is needed. These are
-linker measurements under stock CP/M 3, not a substitute for the pending actual
-BYE/AUTH runtime check. The migration executable keeps conversion code out of
+The board still fits below A000h; no external-base change is needed. These
+linker measurements were confirmed by the hosted rebuild; the resulting programs
+also passed actual runtime checks under resident BYE/AUTH. The migration executable keeps conversion code out of
 the board and ordinary maintenance image.
 
 Evidence summaries for this build are in tests/evidence/. The previous released
@@ -43,9 +43,18 @@ qualify 4.3. Transcripts and disk fixtures are under build/local-final/,
 build/migration-final/ and build/install-final-02/. The definitive binaries and
 source hashes are in build/candidate/BUILD.json.
 
-The remote preflight successfully runs the explicit migration on copied images;
-it then stops at the sandbox's socket bind restriction. The prepared remote
-check must run in a normal Terminal session. It additionally checks that the new
-migration executable and binary reading file are inaccessible to callers, and
-that private migration/area-33 maintenance work under resident BYE/AUTH.
-IP232, physical machines and a separate Windows host run are not qualified here.
+The full hosted qualification passed on Linux x64 on December 7, 2026 (Taipei):
+[GitHub Actions run 47671681959](https://github.com/CPMArchives/rbbs/actions/runs/47671681959).
+It verified 14 functional checks, 7 migration/recovery groups, 6 installer checks
+and 12 remote checks. The complete report, runtime/compiler input checksums,
+source commit, binary hashes and memory maps are in tests/evidence/hosted.json.
+
+Remote checks include posting/readback in area 33, immediate/expert commands,
+caller exclusion from the migration utility and binary position file, private
+migration/maintenance with BYE/AUTH resident, logout and carrier-loss recovery.
+All three hosted executable hashes match the locally tested binaries exactly.
+
+The release workflow repeats qualification for the merged main commit and only
+publishes after success. Further pushes do not overwrite an existing release's
+tag or assets. IP232, physical machines and a separate Windows host run are not
+qualified by these tests.
